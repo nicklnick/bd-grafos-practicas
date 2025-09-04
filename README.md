@@ -17,10 +17,12 @@ graph-dbs-course/
 │       ├── northwindhg.db.dump      # Northwind graph database dump
 │       └── rivers.db.dump           # Rivers database dump
 ├── .env.example                      # Environment configuration template
-├── .gitattributes                    # Git attributes for consistent line endings
+├── .gitattributes                    # Git attributes and LFS configuration
 ├── .gitignore                        # Git ignore file
 ├── script.bat                        # Neo4j Docker setup script
 └── README.md                         # This file
+
+**Note**: Database dump files (`.dump`) and JAR plugins are stored using Git LFS due to their large size.
 ```
 
 ## Prerequisites
@@ -28,7 +30,29 @@ graph-dbs-course/
 Before using this repository, ensure you have the following installed:
 
 - **Docker**: Required to run Neo4j containers
+- **Git LFS**: Required to download large database dump files and JAR plugins
 - **Windows PowerShell** or **Command Prompt**: To run the batch script
+
+### Installing Git LFS
+
+If you don't have Git LFS installed:
+
+1. **Download and install** from [git-lfs.github.io](https://git-lfs.github.io/)
+2. **Or install via package manager**:
+   - **Windows (Chocolatey)**: `choco install git-lfs`
+   - **Windows (Scoop)**: `scoop install git-lfs`
+   - **macOS (Homebrew)**: `brew install git-lfs`
+   - **Linux**: `sudo apt install git-lfs` (Ubuntu/Debian)
+
+3. **Initialize Git LFS** in your local repository:
+   ```bash
+   git lfs install
+   ```
+
+4. **Pull the large files**:
+   ```bash
+   git lfs pull
+   ```
 
 ## Database Dumps
 
@@ -181,3 +205,33 @@ copy .env.example .env
    - Make sure the file is saved in the repository root directory
 
 4. **Alternative: Use WSL (Windows Subsystem for Linux)** if available on your system.
+
+**Git LFS issues**: If you encounter problems with large files not downloading:
+
+1. **Check if Git LFS is installed**:
+   ```bash
+   git lfs version
+   ```
+
+2. **Initialize Git LFS** (if not already done):
+   ```bash
+   git lfs install
+   ```
+
+3. **Pull LFS files manually**:
+   ```bash
+   git lfs pull
+   ```
+
+4. **If files show as pointers instead of actual content**:
+   ```bash
+   git lfs checkout
+   ```
+
+5. **For fresh clones, ensure LFS is set up before pulling**:
+   ```bash
+   git clone <repository-url>
+   cd graph-dbs-course
+   git lfs install
+   git lfs pull
+   ```

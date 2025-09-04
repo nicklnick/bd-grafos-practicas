@@ -1,0 +1,36 @@
+# Environment files (contains sensitive configuration)
+.env
+
+# Neo4j data directories (if any are created locally)
+data/
+logs/
+import/
+
+# Docker volumes and temporary files
+.docker/
+docker-compose.override.yml
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Backup files
+*.bak
+*.backup

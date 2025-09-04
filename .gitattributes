@@ -3,8 +3,6 @@
 
 # Batch files should use CRLF line endings (Windows)
 *.bat text eol=crlf
-# Environment files should use LF line endings (Unix)
-.env* text eol=lf
 # Documentation files
 *.md text eol=lf
 # JAR files are binary

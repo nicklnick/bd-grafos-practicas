@@ -160,3 +160,24 @@ BOLT_PORT=7688
 ```bash
 copy .env.example .env
 ```
+
+**Windows encoding issues**: If you're on Windows and the script doesn't work out of the box, it may be due to the encoding of the `.env` file. Try these solutions:
+
+1. **Recreate the .env file with proper encoding**:
+   ```bash
+   del .env
+   copy .env.example .env
+   ```
+
+2. **Use PowerShell instead of Command Prompt**:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. **If still having issues, create the .env file manually**:
+   - Open Notepad
+   - Copy the contents from `.env.example`
+   - Save as `.env` with "UTF-8" encoding (not UTF-8 with BOM)
+   - Make sure the file is saved in the repository root directory
+
+4. **Alternative: Use WSL (Windows Subsystem for Linux)** if available on your system.

@@ -1,0 +1,58 @@
+ 
+==========================
+1. Neo4j Family
+==============================
+
+
+CREATE (n:Person {name: 'John'});
+CREATE (n:Person {name: 'Ann'});
+CREATE (n:Person {name: 'Klara' });
+CREATE (n:Person {name: 'Amber' });
+MATCH (a:Person),(b:Person)
+WHERE a.name = 'John' AND b.name = 'Klara'
+MERGE (a)-[r:hasParent]->(b);
+MATCH (a:Person),(b:Person)
+WHERE a.name = 'Ann' AND b.name= 'Klara'
+MERGE (a)-[r:hasParent]->(b);
+MATCH (a:Person),(b:Person)
+WHERE a.name = 'Klara' AND b.name = 'Amber'
+MERGE (a)-[r:hasParent]->(b);
+ 
+ 
+===================================
+2. RDF Movies
+===================================
+
+CREATE GRAPH <Movies> 
+
+INSERT DATA {GRAPH <Movies> {
+<http://example.neo4j/clint> <http://www.lib.org/schema#name> "Clint Eastwood" .
+<http://example.neo4j/anne> <http://www.lib.org/schema#name> "Anne Levine" .
+<http://example.neo4j/movie1> <http://www.lib.org/schema#title> "Unforgiven" .
+<http://example.neo4j/clint> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://xmlns.com/foaf/0.1/Person> .
+<http://example.neo4j/anne> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://xmlns.com/foaf/0.1/Person> .
+<http://example.neo4j/movie1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://xmlns.com/foaf/0.1/Movie> .
+<http://example.neo4j/anne> <http://www.lib.org/schema#actsIn> <http://example.neo4j/movie1>  .
+<http://example.neo4j/clint> <http://www.lib.org/schema#actsIn> <http://example.neo4j/movie1>  .
+<http://example.neo4j/clint> <http://www.lib.org/schema#directs> <http://example.neo4j/movie1>  .
+}}
+
+
+==========================
+3. Neo4j Movies
+==============================
+
+CREATE (n:Person {name: 'Clint Eastwood', gender: 'Male' });
+CREATE (n:Person {name: 'Anna Levine', gender: 'Female' });
+CREATE (n:Movie {title: 'Unforgiven' });
+MATCH (a:Person),(b:Movie)
+WHERE a.name = 'Clint Eastwood' AND b.title = 'Unforgiven'
+MERGE (a)-[r:actsIn{role:'Bill',ref:'IMDb'}]->(b);
+MATCH (a:Person),(b:Movie)
+WHERE a.name = 'Anna Levine' AND b.title = 'Unforgiven'
+MERGE (a)-[r:actsIn{role:'Delilah',ref:'IMDb'}]->(b);
+MATCH (a:Person),(b:Movie)
+WHERE a.name = 'Clint Eastwood' AND b.title = 'Unforgiven'
+MERGE (a)-[r:directs]->(b);
+ 
+  

@@ -16,22 +16,24 @@ graph-dbs-course/
 │   └── dumps/
 │       ├── northwindhg.db.dump      # Northwind graph database dump
 │       └── rivers.db.dump           # Rivers database dump
-├── .env.example                      # Environment configuration template
+├── practica-5/
+├── practica-6/
 ├── .gitattributes                    # Git attributes and LFS configuration
 ├── .gitignore                        # Git ignore file
-├── script.bat                        # Neo4j Docker setup script
+├── script-neo4j.bat                  # Neo4j Docker setup script
+├── script-sparql.bat                 # Virtuoso (SPARQL) Docker setup script
 └── README.md                         # This file
 
-**Note**: Database dump files (`.dump`) and JAR plugins are stored using Git LFS due to their large size.
+**Note**: Database dump files (`.dump`) and JAR plugins may be stored using Git LFS due to their large size.
 ```
 
 ## Prerequisites
 
 Before using this repository, ensure you have the following installed:
 
-- **Docker**: Required to run Neo4j containers
+- **Docker**: Required to run Neo4j and Virtuoso containers
 - **Git LFS**: Required to download large database dump files and JAR plugins
-- **Windows PowerShell** or **Command Prompt**: To run the batch script
+- **Windows PowerShell** or **Command Prompt**: To run the batch scripts
 
 ### Installing Git LFS
 
@@ -75,39 +77,19 @@ The repository includes APOC (Awesome Procedures on Cypher) plugins for Neo4j:
 
 These plugins are automatically mounted to the Neo4j container when using the provided script.
 
-## Configuration
+## Neo4j (Cypher) workflow
 
-The script uses environment variables from a `.env` file for configuration. This makes it easy to customize settings without modifying the script itself.
+The `script-neo4j.bat` file automates the setup of a Neo4j Docker container with your database dumps. It uses environment variables from a `.env` file so you can customize settings without modifying the script itself.
 
-### Initial Setup
-
-1. **Copy the environment template**:
-   ```bash
-   copy .env.example .env
-   ```
-
-2. **Edit the `.env` file** to match your desired configuration (optional - defaults work for most cases)
-
-### Current Default Configuration
-
-The `.env.example` file contains the default configuration for **Practice 3 - Northwind**:
-- **Container Name**: `neo4j-practica-3-northwindhg`
-- **Database**: `northwindhg`
-- **Neo4j Version**: `5.25.1-community`
-- **Ports**: 7474 (HTTP), 7687 (Bolt)
-- **Authentication**: Disabled
-
-## Using the script.bat
-
-The `script.bat` file automates the setup of a Neo4j Docker container with your database dumps. Here's how to use it:
+**Important**: This script reads environment variables from the root `.env` file. Make sure `.env` exists and is correctly filled out before running the script.
 
 ### How to Run
 
-1. **Ensure you have a `.env` file** (copy from `.env.example` if needed)
+1. **Create a `.env` file** in the repository root
 2. **Open Command Prompt or PowerShell** in the repository root directory
 3. **Execute the script**:
    ```bash
-   script.bat
+  script-neo4j.bat
    ```
 
 ### What the Script Does
@@ -117,10 +99,10 @@ The script performs the following steps automatically:
 1. **Container Check**: Verifies if the Neo4j container already exists
 2. **Container Creation/Start**: 
    - If container exists: starts the existing container
-   - If not: creates a new Neo4j container with:
-     - No authentication required (`NEO4J_AUTH=none`)
-     - APOC plugins mounted
-     - Ports 7474 and 7687 exposed
+  - If not: creates a new Neo4j container with:
+    - Authentication as configured by `NEO4J_AUTH`
+    - APOC plugins mounted from `plugins/`
+    - Ports 7474 (HTTP) and 7687 (Bolt) exposed
 3. **Database Import**: Copies and imports the database dump
 4. **Configuration**: Sets the imported database as default
 5. **Restart**: Restarts the container to apply changes
@@ -133,24 +115,19 @@ After the script completes successfully:
 - **Database**: The configured database will be loaded and set as default
 - **Authentication**: Based on your `.env` configuration (default: no authentication required)
 
-### Customizing the Configuration
+### `.env` example for Neo4j
 
-To use different database dumps or change settings, edit the `.env` file:
+Create or edit the `.env` file with content like:
 
 ```env
-# Container Configuration
+NEO4J_IMAGE=neo4j:5.25.1-community
 CONTAINER_NAME=neo4j-practica-3-northwindhg
-
-# Database Configuration
 DB_NAME=northwindhg
-
-# Dump File Configuration
 DUMP_LOCAL_DIR=./practica-3/dumps/
 DUMP_FILE=northwindhg.db.dump
-
-# Port Configuration
 HTTP_PORT=7474
 BOLT_PORT=7687
+NEO4J_AUTH=none
 ```
 
 ### Example: Using MiniGraphWeb Database
@@ -180,10 +157,7 @@ BOLT_PORT=7688
 
 **Permission issues**: Run Command Prompt as Administrator if you encounter permission errors.
 
-**Missing .env file**: If you get an error about missing `.env` file, make sure to copy `.env.example` to `.env`:
-```bash
-copy .env.example .env
-```
+**Missing .env file**: Create the file manually if needed and ensure it follows the example above.
 
 **Windows encoding issues**: If you're on Windows and the script doesn't work out of the box, it may be due to the encoding of the `.env` file. Try these solutions:
 
@@ -235,3 +209,61 @@ copy .env.example .env
    git lfs install
    git lfs pull
    ```
+
+---
+
+## Virtuoso (SPARQL) workflow
+
+The `script-sparql.bat` file automates the setup of an OpenLink Virtuoso container to run SPARQL queries via the built-in endpoint. It uses environment variables from a `.env.sparql` file.
+
+**Important**: This script reads environment variables from the root `.env.sparql` file. Make sure `.env.sparql` exists and is correctly filled out before running the script.
+
+### How to Run
+
+1. **Create a `.env.sparql` file** in the repository root
+2. **Open Command Prompt or PowerShell** in the repository root directory
+3. **Execute the script**:
+   ```bash
+   script-sparql.bat
+   ```
+
+### `.env.sparql` example for Virtuoso
+
+Use values similar to the following:
+
+```env
+VIRTUOSO_IMAGE=openlink/virtuoso-opensource-7:latest
+CONTAINER_NAME=virtuoso-sparql
+DB_NAME=dataset
+HTTP_PORT=8890
+ISQL_PORT=1111
+VOLUME_DIR=data/virtuoso
+DBA_PASSWORD=dba
+```
+
+Notes:
+- If you keep `DBA_PASSWORD=dba` (default), the script will not pass it explicitly to the container. Set a stronger password for non-local setups.
+- `VOLUME_DIR` is created if missing and mapped to the container at `/database`.
+
+### What the Script Does
+
+1. Checks for an existing container, starts it if present, or creates a new one
+2. Waits until Virtuoso is ready to accept connections
+3. Grants SPARQL update permissions to the `SPARQL` user
+4. Tests `dba` login via `isql`
+5. Prints access information
+
+### Accessing Virtuoso
+
+- SPARQL endpoint: `http://localhost:HTTP_PORT/sparql`
+- Conductor (admin UI): `http://localhost:HTTP_PORT/conductor`
+- User: `dba`
+- Password: value of `DBA_PASSWORD`
+
+### Troubleshooting (Virtuoso)
+
+- **Container not starting**: Verify `VIRTUOSO_IMAGE` exists and ports are free.
+- **Readiness timeout**: The script waits up to ~60s; check container logs if it times out.
+- **Port conflicts**: Adjust `HTTP_PORT` and `ISQL_PORT` in `.env.sparql`.
+- **Permissions on data dir**: Ensure `VOLUME_DIR` is writable by Docker.
+- **Missing `.env.sparql`**: Create it manually if no example file is present.

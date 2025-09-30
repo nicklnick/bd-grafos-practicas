@@ -6,7 +6,7 @@ echo [0/6] Cargando configuracion desde .env.sparql...
 
 if not exist .env.sparql (
   echo ERROR: .env.sparql file not found!
-  echo Please copy .env.example to .env.sparql and configure your settings.
+  echo Please copy .env.sparql.example to .env.sparql and configure your settings.
   pause
   exit /b 1
 )
